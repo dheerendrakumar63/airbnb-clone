@@ -120,6 +120,9 @@ app.use((req , res , next) => {
 
 //middleware Handler
 app.use((err, req , res , next) => {
+  if (res.headersSent) {
+    return next(err);
+  }
   let {statusCode=500, message="something went wrongf!"} = err;
   res.status(statusCode).render("error.ejs" , { message } );
   //res.status(statusCode).send(message);
