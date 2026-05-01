@@ -1,51 +1,43 @@
-const express = require("express");
+import express from "express";
+import multer from "multer";
+
+import { storage } from "../cloudConfig.js";
+import {
+  createListing,
+  destroyListing,
+  index,
+  showListing,
+  updateListing,
+} from "../controllers/listings.js";
+import { isLoggedIn, isOwner, validateListing } from "../middleware.js";
+import reviewRouter from "./review.js";
+import wrapAsync from "../utils/wrapAsync.js";
+
 const router = express.Router();
-const wrapAsync = require("../utils/wrapAsync.js");
-const Listing = require("../models/listing.js");
-const {isLoggedIn, isOwner , validateListing} = require("../middleware.js");
-const listingController = require("../controllers/listings.js");
-const multer = require('multer');
-const {storage} = require("../cloudConfig.js");
-const upload = multer({ storage});
+const upload = multer({ storage });
 
 router
-.route("/")
-.get( wrapAsync(listingController.index))
-.post(
-  isLoggedIn,
-  upload.single ("listing[image]"),
-  validateListing,
-  wrapAsync(listingController.createListing)
-);
+  .route("/")
+  .get(wrapAsync(index))
+  .post(
+    isLoggedIn,
+    upload.single("listing[image]"),
+    validateListing,
+    wrapAsync(createListing),
+  );
 
+router.use("/:id/reviews", reviewRouter);
 
-//New Route
-router.get("/new", isLoggedIn, listingController.renderNewForm);
-
-//update
 router
-.route("/:id")
-.get( 
-  wrapAsync(listingController.showListing)
-)
-.put( 
-  isLoggedIn,
-  isOwner,
-  upload.single ("listing[image]"),
-  validateListing,
-  wrapAsync(listingController.updateListing))
-.delete(
-  isLoggedIn,
-  isOwner,
-   wrapAsync(listingController.destroyListing));  
+  .route("/:id")
+  .get(wrapAsync(showListing))
+  .put(
+    isLoggedIn,
+    wrapAsync(isOwner),
+    upload.single("listing[image]"),
+    validateListing,
+    wrapAsync(updateListing),
+  )
+  .delete(isLoggedIn, wrapAsync(isOwner), wrapAsync(destroyListing));
 
-
-
-//Edit Route
-router.get(
-  "/:id/edit", 
-  isLoggedIn,
-  isOwner,
-  wrapAsync(listingController.renderEditForm));
-
-module.exports = router;
+export default router;

@@ -1,0 +1,207 @@
+{
+  "info": {
+    "name": "Wanderlust API",
+    "description": "API collection for the ES module, API-first Wanderlust backend.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080"
+    },
+    {
+      "key": "listingId",
+      "value": ""
+    },
+    {
+      "key": "reviewId",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "API Info",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/"
+      }
+    },
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "Signup",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"demo-user\",\n  \"email\": \"demo@example.com\",\n  \"password\": \"password123\"\n}"
+            },
+            "url": "{{baseUrl}}/signup"
+          }
+        },
+        {
+          "name": "Login",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"demo-user\",\n  \"password\": \"password123\"\n}"
+            },
+            "url": "{{baseUrl}}/login"
+          }
+        },
+        {
+          "name": "Logout",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/logout"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Listings",
+      "item": [
+        {
+          "name": "Get Listings",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/listings"
+          }
+        },
+        {
+          "name": "Get Listing",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/listings/{{listingId}}"
+          }
+        },
+        {
+          "name": "Create Listing",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"listing\": {\n    \"title\": \"Cozy Beach House\",\n    \"description\": \"A peaceful stay near the water.\",\n    \"location\": \"Goa\",\n    \"country\": \"India\",\n    \"price\": 4500,\n    \"image\": {\n      \"url\": \"https://example.com/image.jpg\",\n      \"filename\": \"image.jpg\"\n    }\n  }\n}"
+            },
+            "url": "{{baseUrl}}/listings"
+          }
+        },
+        {
+          "name": "Create Listing With Image Upload",
+          "request": {
+            "method": "POST",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "listing[title]",
+                  "value": "Cozy Beach House",
+                  "type": "text"
+                },
+                {
+                  "key": "listing[description]",
+                  "value": "A peaceful stay near the water.",
+                  "type": "text"
+                },
+                {
+                  "key": "listing[location]",
+                  "value": "Goa",
+                  "type": "text"
+                },
+                {
+                  "key": "listing[country]",
+                  "value": "India",
+                  "type": "text"
+                },
+                {
+                  "key": "listing[price]",
+                  "value": "4500",
+                  "type": "text"
+                },
+                {
+                  "key": "listing[image]",
+                  "type": "file",
+                  "src": []
+                }
+              ]
+            },
+            "url": "{{baseUrl}}/listings"
+          }
+        },
+        {
+          "name": "Update Listing",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"listing\": {\n    \"title\": \"Updated Beach House\",\n    \"description\": \"Updated description.\",\n    \"location\": \"Goa\",\n    \"country\": \"India\",\n    \"price\": 5000,\n    \"image\": {\n      \"url\": \"https://example.com/updated-image.jpg\",\n      \"filename\": \"updated-image.jpg\"\n    }\n  }\n}"
+            },
+            "url": "{{baseUrl}}/listings/{{listingId}}"
+          }
+        },
+        {
+          "name": "Delete Listing",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/listings/{{listingId}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Reviews",
+      "item": [
+        {
+          "name": "Create Review",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"review\": {\n    \"rating\": 5,\n    \"comment\": \"Great stay!\"\n  }\n}"
+            },
+            "url": "{{baseUrl}}/listings/{{listingId}}/reviews"
+          }
+        },
+        {
+          "name": "Delete Review",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/listings/{{listingId}}/reviews/{{reviewId}}"
+          }
+        }
+      ]
+    }
+  ]
+}

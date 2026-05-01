@@ -1,27 +1,44 @@
-const Listing = require("../models/listing");
-const Review = require("../models/review");
+import Listing from "../models/listing.js";
+import Review from "../models/review.js";
+import ExpressError from "../utils/ExpressError.js";
 
-//Post Review
-module.exports.createReview = async(req ,res) => {
-  
-    let listing = await Listing.findById(req.params.id);
-    let newReview = new Review(req.body.review);
-    newReview.author = req.user._id;
+const createReview = async (req, res) => {
+  const listing = await Listing.findById(req.params.id);
+
+  if (!listing) {
+    throw new ExpressError(404, "Listing not found");
+  }
+
+  const newReview = new Review(req.body.review);
+  newReview.author = req.user._id;
 
   listing.reviews.push(newReview);
 
   await newReview.save();
   await listing.save();
-  req.flash("success" , "New Review Created!");
-  res.redirect(`/listings/${listing._id}`);
+
+  res.status(201).json({
+    success: true,
+    message: "Review created",
+    data: newReview,
+  });
 };
 
-//Delete Route
-module.exports.destroyReview = async (req ,res ) => {
-    let {id , reviewId} = req.params;
+const destroyReview = async (req, res) => {
+  const { id, reviewId } = req.params;
 
-    await Listing.findByIdAndUpdate(id , {$pull : {reviews : reviewId}});
-    await Review.findByIdAndDelete(reviewId);
-    req.flash("success" , "Review Deleted!");
-    res.redirect(`/listings/${id}`);
-  };
+  await Listing.findByIdAndUpdate(id, { $pull: { reviews: reviewId } });
+  const deletedReview = await Review.findByIdAndDelete(reviewId);
+
+  if (!deletedReview) {
+    throw new ExpressError(404, "Review not found");
+  }
+
+  res.json({
+    success: true,
+    message: "Review deleted",
+    data: deletedReview,
+  });
+};
+
+export { createReview, destroyReview };
